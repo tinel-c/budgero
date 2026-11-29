@@ -2,6 +2,8 @@
 /.vscode
 /.idea
 .claude/
+# Machine-local Cursor hooks (absolute paths)
+.cursor/hooks.json
 
 # Development artifacts
 /app.db

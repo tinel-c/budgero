@@ -1,16 +1,12 @@
-# Preserved BNAB VPS assets
+# BNAB VPS connection assets
 
-Local leftovers from the previous **BNAB** project after resetting this workspace to [Budgero](https://github.com/tombadilo-bombadilo/budgero).
+SSH connection details and keys for the Ubuntu VPS that hosts **https://bnab.top**.
 
 | Path | Purpose |
 |------|---------|
-| `vps-connection.local.yml` | VPS SSH / app dir / domain (gitignored) |
-| `keys/` | Public deploy/install keys |
-| `BNAB-*.legacy.md` | Old requirements / memory snapshots |
+| `vps-connection.local.yml` | Host / user / paths (gitignored) |
+| `keys/*.pub` | Public deploy / install keys (private keys stay local only) |
+
+Production Compose lives in [`../budgero/`](../budgero/). Skills: **`bnab-ssh`**, **`bnab-deploy`**.
 
 Do **not** commit `vps-connection.local.yml` or private keys.
-
-Git remotes in this workspace:
-
-- `upstream` → `tombadilo-bombadilo/budgero` (current codebase)
-- `bnab` → `tinel-c/bnab` (previous BNAB repo)
