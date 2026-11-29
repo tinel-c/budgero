@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
+/** Windows needs shell:true to spawn *.cmd shims (otherwise spawnSync returns EINVAL). */
+const spawnOpts = process.platform === 'win32' ? { shell: true } : {};
 
 const processes = new Set();
 let shuttingDown = false;
@@ -13,7 +15,7 @@ let exitCode = 0;
 
 /** Run a blocking step; exits the process on failure. */
 export function runStep(label, args, env = process.env) {
-  const result = spawnSync(pnpm, args, { cwd: repoRoot, stdio: 'inherit', env });
+  const result = spawnSync(pnpm, args, { cwd: repoRoot, stdio: 'inherit', env, ...spawnOpts });
   if (result.status !== 0) {
     console.error(`${label} failed with exit code ${result.status ?? 1}.`);
     process.exit(result.status ?? 1);
@@ -22,7 +24,7 @@ export function runStep(label, args, env = process.env) {
 
 /** Spawn a long-running process; when one exits, the others are stopped too. */
 export function spawnProcess(label, args, env = process.env) {
-  const child = spawn(pnpm, args, { cwd: repoRoot, stdio: 'inherit', env });
+  const child = spawn(pnpm, args, { cwd: repoRoot, stdio: 'inherit', env, ...spawnOpts });
   processes.add(child);
 
   child.on('exit', (code, signal) => {
