@@ -14,6 +14,13 @@ ssh bnab-vps -- 'docker compose -f /opt/budgero/docker-compose.yml logs budgero 
 
 Prefer the **official image** (`budgero/budgero:latest`) for day-to-day. Custom `selfhost-from-dist.Dockerfile` builds are for shipping local frontend/Go changes; if Link / i18n breaks, roll back to the official image.
 
+Workstation scripts (see [docs/BNAB-DEV.md](../../docs/BNAB-DEV.md)):
+
+```powershell
+pwsh scripts\bnab-deploy.ps1 -Mode Official
+pwsh scripts\bnab-deploy.ps1 -Mode Custom   # sets BUDGERO_IMAGE
+```
+
 Admin credentials appear **once** in first-start logs → also saved to `/root/budgero-admin-credentials.txt` by the deploy script.
 
 App: https://bnab.top · Admin: https://bnab.top/admin

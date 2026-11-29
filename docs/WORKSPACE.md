@@ -4,27 +4,34 @@ This Cursor workspace (`d:\git\bnab`) tracks **Budgero** upstream and BNAB self-
 
 Upstream app: [tombadilo-bombadilo/budgero](https://github.com/tombadilo-bombadilo/budgero) — local-first, E2E-encrypted envelope budgeting (React + Go + SQLite WASM).
 
-## Quick start (local Budgero)
+**Full Windows loop:** [BNAB-DEV.md](BNAB-DEV.md)
 
-```bash
-pnpm install
-pnpm run setup:dev
+## Quick start (Windows)
+
+```powershell
+pwsh scripts\bnab-setup-dev.ps1
 pnpm run dev:selfhost
 ```
 
 App: `http://localhost:5173` · API: `http://localhost:3001`
 
-See root [README.md](../README.md) and [selfhost-cli.md](selfhost-cli.md).
-
-## Remotes
+## Remotes and branches
 
 | Remote | Repo | Role |
 |--------|------|------|
-| `upstream` | `tombadilo-bombadilo/budgero` | Upstream Budgero |
+| `upstream` | `tombadilo-bombadilo/budgero` | Main development (`master`) |
 | `fork` | `tinel-c/budgero` | Personal fork / PR head |
-| `bnab` | `tinel-c/bnab` | BNAB ops + docs (self-host tooling) |
+| `bnab` | `tinel-c/bnab` | BNAB ops overlay mirror |
 
-Default upstream branch name is `master`. BNAB ops commits usually go to `bnab` on a `chore/*` branch (legacy `bnab/main` was the pre-Budgero demo app).
+| Branch | Purpose |
+|--------|---------|
+| `master` | Fast-forward only to `upstream/master` |
+| `chore/bnab-overlay` | Day-to-day BNAB work (rebases onto upstream) |
+| `feat/*` | App PRs to upstream (no BNAB-only commits) |
+
+`bnab/main` is the **legacy** pre-Budgero demo — not the app trunk.
+
+Sync: `pwsh scripts\bnab-sync-upstream.ps1` · skill **`bnab-upstream-sync`**.
 
 ## Production
 
@@ -32,48 +39,50 @@ Default upstream branch name is `master`. BNAB ops commits usually go to `bnab` 
 |------|--------|
 | URL | https://bnab.top |
 | Compose | `deploy/budgero/` on VPS (`/opt/budgero`) |
-| Image | Prefer `budgero/budgero:latest` unless shipping a custom build |
+| Image | Prefer `budgero/budgero:latest` (`BUDGERO_IMAGE` override for custom) |
 | TLS | Caddy + Let’s Encrypt (`deploy/budgero/Caddyfile`) |
+| Health | https://bnab.top/api/v1/health |
 
-Deploy runbook: Cursor skill **`bnab-deploy`** · SSH: **`bnab-ssh`**.
+```powershell
+pwsh scripts\bnab-deploy.ps1 -Mode Official
+```
 
-## Agent skills (this repo)
+## Agent skills
 
 | Skill | Use when |
 |-------|----------|
+| `bnab-upstream-sync` | Rebase overlay onto upstream master |
 | `bnab-api` | JWT / Push API / blob / `scripts/bnab-api` |
-| `bnab-ing-import` | Recurrent ING Home’Bank CSV → Cont Tinel / Cont Monica |
+| `bnab-ing-import` | Recurrent ING CSV → Cont Tinel / Cont Monica |
 | `bnab-deploy` | VPS Docker / Caddy / rollback |
 | `bnab-ssh` | SSH to the Ubuntu VPS |
-| `bnab-git` | GitHub remotes, PRs, what must stay out of git |
+| `bnab-git` | Remotes, PRs, secrets hygiene |
+
+Always-apply rules: `.cursor/rules/bnab-*.mdc`.
 
 ## Tooling layout
 
 | Path | Purpose |
 |------|---------|
-| `scripts/bnab-api/` | API CLI, workspace rule ensure, ING reimport |
+| `scripts/bnab-*.ps1` | Setup, test, build, sync, deploy |
+| `scripts/bnab-api/` | API CLI, workspace rules, ING reimport |
 | `bankImport/` | Drop ING CSVs (gitignored); keep `README.md` + `convert_*.py` |
 | `deploy/budgero/` | Production Compose + Caddy |
 | `deploy/bnab-vps/` | VPS connection file (local) + **public** SSH keys |
-| `docs/bank-import-ing.md` | ING → Budgero import reference |
 
 ## Secrets (never commit)
 
-- `scripts/bnab-api/.env` — login, `BNAB_BUDGET_KEY`, push token
+- `scripts/bnab-api/.env`
 - `deploy/bnab-vps/vps-connection.local.yml`
-- `deploy/bnab-vps/keys/*` private keys (`.pub` allowed)
+- Private keys under `deploy/bnab-vps/keys/`
 - `bankImport/**/*.csv` and `bankImport/out/**`
-- Decrypted workspace `.db` / review JSON under `scripts/bnab-api/`
-
-Copy `scripts/bnab-api/.env.example` → `.env` and fill from Budgero **Settings → Push API**.
+- Decrypted workspace `.db` / review JSON
 
 ## Recurrent ING reimport
 
-Skill **`bnab-ing-import`**. One-shot:
+Skill **`bnab-ing-import`**:
 
 ```powershell
 cd d:\git\bnab\scripts\bnab-api
 python ing_reimport.py --tinel PATH_TINEL.csv --monica PATH_MONICA.csv
 ```
-
-Details: [bank-import-ing.md](bank-import-ing.md).

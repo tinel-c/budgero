@@ -53,7 +53,12 @@
     "i18n:check": "node scripts/i18n/check-catalogs.mjs",
     "i18n:extract": "pnpm --dir packages/app run i18n:extract",
     "i18n:overflow": "node scripts/i18n/check-overflow.mjs",
-    "i18n:sweep": "node scripts/i18n/sweep.mjs --max 0"
+    "i18n:sweep": "node scripts/i18n/sweep.mjs --max 0",
+    "bnab:setup": "pwsh -NoProfile -File scripts/bnab-setup-dev.ps1",
+    "bnab:test": "pwsh -NoProfile -File scripts/bnab-test.ps1",
+    "bnab:build": "pwsh -NoProfile -File scripts/bnab-build-selfhost.ps1",
+    "bnab:sync": "pwsh -NoProfile -File scripts/bnab-sync-upstream.ps1",
+    "bnab:deploy": "pwsh -NoProfile -File scripts/bnab-deploy.ps1 -Mode Official"
   },
   "devDependencies": {
     "@types/jscodeshift": "^17.3.0",

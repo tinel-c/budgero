@@ -1,0 +1,14 @@
+---
+description: Keep BNAB workspace aligned with upstream Budgero master
+alwaysApply: true
+---
+
+# Upstream sync
+
+- Main development path: remote `upstream` → `tombadilo-bombadilo/budgero` branch **`master`**.
+- Day-to-day BNAB work: branch **`chore/bnab-overlay`** (rebases onto `upstream/master`).
+- Remotes: `upstream` (Budgero), `fork` (`tinel-c/budgero` PRs), `bnab` (`tinel-c/bnab` ops mirror).
+- Before feature work: `pwsh scripts/bnab-sync-upstream.ps1` (or skill `bnab-upstream-sync`).
+- App changes under `packages/**`: branch from updated tip → PR to upstream via `fork`. Never put BNAB-only overlay commits on upstream PR branches.
+- Ops-only (`scripts/bnab-api/`, `bankImport/`, `deploy/`, `.cursor/`, BNAB docs): commit on `chore/bnab-overlay`; push `fork` + `bnab`.
+- Never force-push `upstream` or rewrite shared upstream history.

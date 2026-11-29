@@ -1,6 +1,6 @@
 services:
   budgero:
-    image: budgero/budgero:latest
+    image: ${BUDGERO_IMAGE:-budgero/budgero:latest}
     expose:
       - '3001'
     environment:

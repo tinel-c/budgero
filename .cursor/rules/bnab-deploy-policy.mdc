@@ -1,0 +1,12 @@
+---
+description: Production deploy policy for bnab.top Budgero
+alwaysApply: true
+---
+
+# Deploy policy
+
+- Prod: https://bnab.top · Compose dir **`/opt/budgero`** · prefer image **`budgero/budgero:latest`**.
+- Routine update: `pwsh scripts/bnab-deploy.ps1 -Mode Official` (skill `bnab-deploy`).
+- Custom image only when shipping unpublished app/server changes (`-Mode Custom`).
+- Health: `https://bnab.top/api/v1/health` (not `:8000` / Postgres).
+- Do not use legacy FastAPI `/opt/bnab` layouts or missing `deploy/scripts/*.ps1` from the old demo.

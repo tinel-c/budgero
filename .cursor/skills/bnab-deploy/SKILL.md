@@ -1,85 +1,64 @@
 ---
 name: bnab-deploy
 description: >-
-  Deploy and update BNAB on the Ubuntu 26.04 VPS with Docker Compose, Caddy,
-  and env secrets. Use when installing BNAB on the server, shipping a release,
-  restarting services, checking remote health, or rolling back a deploy.
+  Deploy and update Budgero on the BNAB VPS (bnab.top) with Docker Compose and
+  Caddy. Use when installing, updating, restarting, checking health, or rolling
+  back production at /opt/budgero.
 ---
 
-# BNAB Deploy
+# BNAB Deploy (Budgero)
 
 ## Preconditions
 
-1. Apply skill **`bnab-ssh`** — `ssh bnab-vps` must work.
-2. `deploy/bnab-vps/vps-connection.local.yml` has real `ssh_host`, `ssh_user`, `app_dir`, `domain` (legacy BNAB VPS).
-3. Server is Ubuntu 26.04 (or compatible) with sudo for the deploy user.
-4. **Codebase is Budgero** after 2026-11-28 reset — do not assume the old FastAPI/Compose layout unless re-deploying that stack.
+1. Skill **`bnab-ssh`** — `ssh bnab-vps` works.
+2. `deploy/bnab-vps/vps-connection.local.yml` is filled (gitignored).
+3. Production Compose lives in **`/opt/budgero`** (not legacy `/opt/bnab`).
 
-## Bootstrap (once)
-
-From workstation repo root:
+## Routine update (official image)
 
 ```powershell
-pwsh deploy/scripts/bootstrap-vps.ps1
+cd d:\git\bnab
+pwsh scripts\bnab-deploy.ps1 -Mode Official
 ```
 
-Script installs Docker (if missing), clones/pulls the GitHub repo into `app_dir` (default `/opt/bnab`), ensures `.env` exists from example, and runs `docker compose up -d --build`.
-
-Manual outline if scripting fails:
-
-1. `ssh bnab-vps` → install Docker Engine + Compose plugin; enable UFW 22/80/443.
-2. `sudo mkdir -p /opt/bnab && sudo chown $USER:$USER /opt/bnab`
-3. `git clone git@github.com:tinel-c/bnab.git /opt/bnab` (or HTTPS)
-4. Copy `.env.example` → `.env`; set `DOMAIN`, `POSTGRES_PASSWORD`, `SECRET_KEY`
-5. `cd /opt/bnab && docker compose up -d --build`
-6. Hit `https://$DOMAIN/api/health` (or `/health` once API exists)
-
-## Update (routine)
-
-Preferred workstation sync (private repo, preserves live TLS/auth):
+Equivalent manual:
 
 ```powershell
-pwsh deploy/scripts/deploy-sync.ps1
+scp -r deploy/budgero/* bnab-vps:/opt/budgero/
+ssh bnab-vps -- 'cd /opt/budgero && cp -n .env.example .env && docker compose pull && docker compose up -d'
 ```
 
-Continuous deploy (after Actions secrets — see `docs/CD.md`): push to `main` or run **Deploy to VPS**.
+Prefer **`budgero/budgero:latest`**. Do not rebuild custom images for routine upgrades.
 
-If the VPS has a working git remote + deploy key:
+## Custom image (unpublished app/server changes)
 
 ```powershell
-pwsh deploy/scripts/deploy-update.ps1
+pwsh scripts\bnab-build-selfhost.ps1
+pwsh scripts\bnab-deploy.ps1 -Mode Custom
 ```
 
-```bash
-ssh bnab-vps -- 'cd /opt/bnab && git pull --ff-only && docker compose up -d --build'
-```
+Uses `deploy/budgero/selfhost-from-dist.Dockerfile` when Docker is available; roll back to official image if Link/i18n breaks.
 
-## Health check
+## Health
 
-```bash
-ssh bnab-vps -- 'cd /opt/bnab && docker compose ps'
-ssh bnab-vps -- 'curl -fsS http://127.0.0.1:8000/health || true'
+```powershell
+curl.exe -fsS https://bnab.top/api/v1/health
+ssh bnab-vps -- 'cd /opt/budgero && docker compose ps'
 ```
 
 ## Rollback
 
 ```bash
-ssh bnab-vps -- 'cd /opt/bnab && git log --oneline -5'
-ssh bnab-vps -- 'cd /opt/bnab && git checkout <good-sha> && docker compose up -d --build'
+ssh bnab-vps -- 'cd /opt/budgero && docker compose pull budgero && docker compose up -d'
+# or pin image tag in docker-compose.yml then up -d
 ```
 
 ## Rules
 
 - Never commit `.env` or `vps-connection.local.yml`.
-- Prefer `--ff-only` pulls; do not force-push deploy branches from the agent.
-- Run DB migrations as part of API container entrypoint or an explicit compose run — document when added.
-- Backups before risky schema changes: `docker compose exec db pg_dump ...`
+- No Postgres/`pg_dump` assumptions — Budgero uses SQLite volume `budgero_data`.
+- Health path is `/api/v1/health`, not `:8000/health`.
 
 ## Related
 
-- SSH: `bnab-ssh`
-- API / Push: `bnab-api` · memory `budgero-api.md`
-- GitHub: `bnab-git`
-- Requirements: `docs/REQUIREMENTS.md`
-- Runbook: `docs/DEPLOY.md`
-- Plan: `docs/IMPLEMENTATION-PLAN.md`
+- SSH: `bnab-ssh` · sync: `bnab-upstream-sync` · docs: `docs/BNAB-DEV.md`
