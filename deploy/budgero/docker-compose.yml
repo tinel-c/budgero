@@ -1,0 +1,39 @@
+services:
+  budgero:
+    image: budgero/budgero:latest
+    expose:
+      - '3001'
+    environment:
+      PORT: '3001'
+      DB_PATH: /data/budgero.db
+      LOG_LEVEL: info
+      WEBSOCKET_ALLOWED_ORIGINS: ${WEBSOCKET_ALLOWED_ORIGINS:-https://bnab.top,https://www.bnab.top}
+      UPDATE_CHECK_DISABLED: ${UPDATE_CHECK_DISABLED:-false}
+    volumes:
+      - budgero_data:/data
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      DOMAIN: ${DOMAIN:-bnab.top}
+      EXTRA_DOMAINS: ${EXTRA_DOMAINS:-www.bnab.top}
+      ACME_EMAIL: ${ACME_EMAIL:-admin@bnab.top}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+    depends_on:
+      budgero:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  budgero_data:
+  caddy_data:
+  caddy_config:
