@@ -54,7 +54,7 @@ Deploy runbook: Cursor skill **`bnab-deploy`** · SSH: **`bnab-ssh`**.
 | `scripts/bnab-api/` | API CLI, workspace rule ensure, ING reimport |
 | `bankImport/` | Drop ING CSVs (gitignored); keep `README.md` + `convert_*.py` |
 | `deploy/budgero/` | Production Compose + Caddy |
-| `deploy/bnab-vps/` | Legacy VPS notes + **public** SSH keys only |
+| `deploy/bnab-vps/` | VPS connection file (local) + **public** SSH keys |
 | `docs/bank-import-ing.md` | ING → Budgero import reference |
 
 ## Secrets (never commit)

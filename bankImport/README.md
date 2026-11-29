@@ -1,6 +1,6 @@
 # bankImport — ING extracts → Budgero
 
-Drop raw ING exports here (`*.csv`, statement PDFs). This folder is gitignored except this README.
+Drop raw ING exports here (`*.csv`, statement PDFs). Raw/out CSVs are gitignored; `README.md` and `convert_*.py` are tracked.
 
 **Recurrent Cont Tinel / Cont Monica reimport:** Cursor skill `bnab-ing-import` → `scripts/bnab-api/ing_reimport.py`.
 
