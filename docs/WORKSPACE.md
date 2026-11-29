@@ -15,6 +15,8 @@ pnpm run dev:selfhost
 
 App: `http://localhost:5173` · API: `http://localhost:3001`
 
+**Use production data from local UI:** `pwsh scripts\bnab-link-prod.ps1` then restart `dev:selfhost`. Login with production `admin` (VPS `/root/budgero-admin-credentials.txt`). Unlink: `pwsh scripts\bnab-unlink-prod.ps1`.
+
 ## Remotes and branches
 
 | Remote | Repo | Role |
@@ -55,6 +57,7 @@ pwsh scripts\bnab-deploy.ps1 -Mode Official
 | `bnab-api` | JWT / Push API / blob / `scripts/bnab-api` |
 | `bnab-ing-import` | Recurrent ING CSV → Cont Tinel / Cont Monica |
 | `bnab-deploy` | VPS Docker / Caddy / rollback |
+| `bnab-domain` | Spaceship DNS and settings for bnab.top |
 | `bnab-ssh` | SSH to the Ubuntu VPS |
 | `bnab-git` | Remotes, PRs, secrets hygiene |
 
@@ -68,12 +71,13 @@ Always-apply rules: `.cursor/rules/bnab-*.mdc`.
 | `scripts/bnab-api/` | API CLI, workspace rules, ING reimport |
 | `bankImport/` | Drop ING CSVs (gitignored); keep `README.md` + `convert_*.py` |
 | `deploy/budgero/` | Production Compose + Caddy |
-| `deploy/bnab-vps/` | VPS connection file (local) + **public** SSH keys |
+| `deploy/bnab-vps/` | VPS connection file (local), Spaceship API env, **public** SSH keys |
 
 ## Secrets (never commit)
 
 - `scripts/bnab-api/.env`
 - `deploy/bnab-vps/vps-connection.local.yml`
+- `deploy/bnab-vps/spaceship.env`
 - Private keys under `deploy/bnab-vps/keys/`
 - `bankImport/**/*.csv` and `bankImport/out/**`
 - Decrypted workspace `.db` / review JSON

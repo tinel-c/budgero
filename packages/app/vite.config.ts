@@ -70,11 +70,17 @@ export default defineConfig(({ mode, isPreview }) => {
     'Cross-Origin-Resource-Policy': 'same-origin',
     'Origin-Agent-Cluster': '?1',
   } as const;
+  // Local API by default. Set VITE_DEV_API_PROXY=https://bnab.top to point the
+  // Vite dev server at production (see scripts/bnab-link-prod.ps1).
+  const apiProxyTarget = (env.VITE_DEV_API_PROXY || 'http://localhost:3001').replace(
+    /\/$/,
+    ''
+  );
   const serverProxy: Record<string, string | ProxyOptions> = {
     '/api': {
-      target: 'http://localhost:3001',
+      target: apiProxyTarget,
       changeOrigin: true,
-      secure: false,
+      secure: apiProxyTarget.startsWith('https://'),
       ws: true,
     },
   };

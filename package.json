@@ -58,7 +58,10 @@
     "bnab:test": "pwsh -NoProfile -File scripts/bnab-test.ps1",
     "bnab:build": "pwsh -NoProfile -File scripts/bnab-build-selfhost.ps1",
     "bnab:sync": "pwsh -NoProfile -File scripts/bnab-sync-upstream.ps1",
-    "bnab:deploy": "pwsh -NoProfile -File scripts/bnab-deploy.ps1 -Mode Official"
+    "bnab:deploy": "pwsh -NoProfile -File scripts/bnab-deploy.ps1 -Mode Official",
+    "bnab:domain": "pwsh -NoProfile -File scripts/bnab-domain.ps1",
+    "bnab:link-prod": "pwsh -NoProfile -File scripts/bnab-link-prod.ps1",
+    "bnab:unlink-prod": "pwsh -NoProfile -File scripts/bnab-unlink-prod.ps1"
   },
   "devDependencies": {
     "@types/jscodeshift": "^17.3.0",

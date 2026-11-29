@@ -26,6 +26,25 @@ App: http://localhost:5173 · API: http://localhost:3001
 Prereqs: Node 22+, pnpm 11.1.2, Go 1.26+, `air` (installed by the setup script).  
 If Go is not on PATH, the setup script also picks up `%LOCALAPPDATA%\go\bin` (user-local zip install).
 
+## Login: local vs production
+
+Local and production each have their **own** SQLite user DB. The first local boot creates `admin` with a one-time password printed in the Air/server console (not the same as bnab.top).
+
+| Mode | How | Login |
+|------|-----|--------|
+| **Local API** (default) | `pnpm run dev:selfhost` | Local `admin` + password from first-boot console |
+| **Linked to prod** | `pwsh scripts\bnab-link-prod.ps1` then restart `dev:selfhost` | **Production** `admin` (see VPS `/root/budgero-admin-credentials.txt`) |
+
+Link mode sets `packages/app/.env.development.local` (`VITE_DEV_API_PROXY=https://bnab.top`) and adds `http://localhost:5173` to production `WEBSOCKET_ALLOWED_ORIGINS` so sync works. Unlink: `pwsh scripts\bnab-unlink-prod.ps1`.
+
+Reset a forgotten **local** password (stop the server first):
+
+```powershell
+cd d:\git\bnab\packages\server
+$env:SELF_HOSTABLE='true'
+.\tmp\main.exe admin reset-password --username admin --password 'YourNewPass1'
+```
+
 ## Stay in sync with upstream
 
 ```powershell
@@ -68,6 +87,8 @@ pwsh scripts\bnab-deploy.ps1 -Mode Custom
 
 Health: `https://bnab.top/api/v1/health` · Compose on VPS: `/opt/budgero`.
 
+Domain and DNS (Spaceship): `pwsh scripts/bnab-domain.ps1 info`. Credentials in `deploy/bnab-vps/spaceship.env` (see `spaceship.env.example`).
+
 ## npm scripts
 
 | Script | Calls |
@@ -77,6 +98,9 @@ Health: `https://bnab.top/api/v1/health` · Compose on VPS: `/opt/budgero`.
 | `pnpm run bnab:build` | `scripts/bnab-build-selfhost.ps1` |
 | `pnpm run bnab:sync` | `scripts/bnab-sync-upstream.ps1` |
 | `pnpm run bnab:deploy` | `scripts/bnab-deploy.ps1 -Mode Official` |
+| `pnpm run bnab:link-prod` | Point Vite at https://bnab.top + allow localhost WS |
+| `pnpm run bnab:unlink-prod` | Point Vite back at local `:3001` |
+| `pnpm run bnab:domain` | `scripts/bnab-domain.ps1` (pass args after `--`) |
 
 ## Policy
 
