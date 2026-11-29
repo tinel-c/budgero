@@ -100,3 +100,25 @@ ynab_pat.txt
 # Python localization tooling
 __pycache__/
 *.pyc
+
+# BNAB VPS local secrets (preserved from prior project)
+deploy/bnab-vps/vps-connection.local.yml
+deploy/bnab-vps/keys/*
+!deploy/bnab-vps/keys/*.pub
+!deploy/bnab-vps/keys/README.md
+
+# Local bank statement extracts (never commit raw/out CSVs)
+/bankImport/**
+!/bankImport/README.md
+!/bankImport/*.py
+
+# BNAB API CLI secrets + local working data
+/scripts/bnab-api/.env
+# Override root `data/` ignore so the CLI can keep an empty data dir tracked
+!/scripts/bnab-api/data/
+/scripts/bnab-api/data/**
+!/scripts/bnab-api/data/.gitkeep
+/scripts/bnab-api/**/*.db
+/scripts/bnab-api/**/*-review.json
+/scripts/bnab-api/message_ids.jsonl
+
