@@ -23,7 +23,8 @@ pnpm run dev:selfhost
 
 App: http://localhost:5173 · API: http://localhost:3001
 
-Prereqs: Node 22+, pnpm 11.1.2, Go 1.26+, `air` (installed by the setup script).
+Prereqs: Node 22+, pnpm 11.1.2, Go 1.26+, `air` (installed by the setup script).  
+If Go is not on PATH, the setup script also picks up `%LOCALAPPDATA%\go\bin` (user-local zip install).
 
 ## Stay in sync with upstream
 

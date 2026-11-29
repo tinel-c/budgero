@@ -25,8 +25,6 @@ Write-Host "==> Fetching upstream and fork"
 git fetch upstream
 git fetch fork
 
-Assert-CleanWorktree
-
 $behindAhead = git rev-list --left-right --count "${OverlayBranch}...upstream/master" 2>$null
 if (-not $behindAhead) {
   # Overlay may not exist locally yet
@@ -38,14 +36,16 @@ else {
   Write-Host "  $OverlayBranch vs upstream/master: ahead=$($parts[0]) behind=$($parts[1]) (left=overlay, right=upstream)"
 }
 
+if ($StatusOnly) {
+  Write-Host "Status-only: no checkout/rebase."
+  return
+}
+
+Assert-CleanWorktree
+
 Write-Host "==> Fast-forward local master to upstream/master"
 git checkout master
 git merge --ff-only upstream/master
-
-if ($StatusOnly) {
-  Write-Host "Status-only: leaving master checked out."
-  return
-}
 
 $exists = git show-ref --verify --quiet "refs/heads/$OverlayBranch"
 if ($LASTEXITCODE -ne 0) {

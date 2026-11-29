@@ -39,8 +39,13 @@ if (-not (Test-Command pnpm)) {
 }
 Write-Host "  pnpm $(pnpm -v)"
 
+$userGoBin = Join-Path $env:LOCALAPPDATA 'go\bin'
+if (-not (Test-Command go) -and (Test-Path (Join-Path $userGoBin 'go.exe'))) {
+  $env:PATH = "$userGoBin;$env:PATH"
+  Write-Host "  prepended $userGoBin to PATH for this session"
+}
 if (-not (Test-Command go)) {
-  throw "Go not found. Install Go 1.26+ from https://go.dev/dl/"
+  throw "Go not found. Install Go 1.26+ from https://go.dev/dl/ (or extract to %LOCALAPPDATA%\go)"
 }
 Write-Host "  go $(go version)"
 
