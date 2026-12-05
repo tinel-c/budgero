@@ -49,7 +49,15 @@ else {
 }
 
 if ($Mode -eq 'Official') {
-  Invoke-Ssh "cd $RemoteDir && (test -f .env || cp .env.example .env) && docker compose pull && docker compose up -d"
+  # Drop custom image pins so compose uses budgero/budgero:latest. Local-only
+  # sidecars (cursor-openai-gateway) are not pulled from a registry.
+  Invoke-Ssh @"
+cd $RemoteDir && (test -f .env || cp .env.example .env) &&
+sed -i '/^BUDGERO_IMAGE=/d' .env &&
+sed -i '/^CURSOR_BRIDGE_IMAGE=/d' .env &&
+docker compose pull budgero caddy &&
+docker compose up -d --remove-orphans
+"@
 }
 else {
   Write-Host "==> Building self-host frontend/binary locally"

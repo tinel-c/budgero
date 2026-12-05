@@ -72,7 +72,7 @@ packages\server\budgero.exe serve
 
 ## Deploy
 
-Prefer official image:
+Prefer official image (clears `BUDGERO_IMAGE` pins; keeps the Cursor gateway sidecar):
 
 ```powershell
 pwsh scripts\bnab-deploy.ps1 -Mode Official
