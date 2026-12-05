@@ -35,6 +35,7 @@ SAVINGS_APPLIES = [
     ("In contul:RO18INGB0000999904165476", "Saving Goals", "Econimies"),
     ("In contul:RO84INGB0000999903883376", "Transfer Monica", "Savings"),
     ("RO97INGB0000999903905258", "Savings accounts", "Savings"),
+    ("To account, RO11INGB0000999915462513", "Savings accounts", "transfer"),
 ]
 
 
