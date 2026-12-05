@@ -1,0 +1,22 @@
+// Names must match Cursor SDK tool ids (camelCase). Unknown names make Agent.create fail.
+export const DISALLOWED_CODING_TOOLS = [
+  'shell',
+  'edit',
+  'delete',
+  'read',
+  'grep',
+  'glob',
+  'ls',
+  'task',
+  'webSearch',
+  'webFetch',
+  'semSearch',
+  'readLints',
+  'applyAgentDiff',
+  'generateImage',
+  'computerUse',
+  'execute',
+  'writeShellStdin',
+  'writeCanvas',
+  'mcp',
+] as const;

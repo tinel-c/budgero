@@ -25,4 +25,24 @@ Admin credentials appear **once** in first-start logs → also saved to `/root/b
 
 App: https://bnab.top · Admin: https://bnab.top/admin
 
+## Cursor AI gateway
+
+Compose includes `cursor-openai-gateway` (OpenAI-compatible `/v1` → Cursor SDK). Caddy serves it at **`/cursor-openai/*`**.
+
+```powershell
+# Build image on the VPS from the overlay package, then up
+scp -r packages/cursor-openai-gateway bnab-vps:/tmp/cursor-openai-gateway-src
+ssh bnab-vps -- 'docker build -t bnab/cursor-openai-gateway:local /tmp/cursor-openai-gateway-src && cd /opt/budgero && docker compose up -d cursor-openai-gateway caddy'
+```
+
+Budgero → Settings → AI Assistant:
+
+| Field | Value |
+|-------|--------|
+| Provider | OpenAI Compatible |
+| Endpoint URL | `https://bnab.top/cursor-openai/v1` |
+| API key | your Cursor API key (not stored in `.env`) |
+
+Health: `https://bnab.top/cursor-openai/health`
+
 Never commit `deploy/budgero/.env` on the VPS copy back into git; only `.env.example` is tracked.

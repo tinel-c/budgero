@@ -87,6 +87,18 @@ pwsh scripts\bnab-deploy.ps1 -Mode Custom
 
 Health: `https://bnab.top/api/v1/health` · Compose on VPS: `/opt/budgero`.
 
+### Cursor AI (OpenAI-compatible gateway)
+
+BNAB runs a sidecar that speaks OpenAI `/v1` and calls Cursor with each user’s key:
+
+1. Build/deploy `packages/cursor-openai-gateway` as `bnab/cursor-openai-gateway:local` (compose service `cursor-openai-gateway`; Caddy path `/cursor-openai/*`).
+2. In Budgero → Settings → AI Assistant:
+   - Provider: **OpenAI Compatible**
+   - Endpoint URL: `https://bnab.top/cursor-openai/v1`
+   - API key: your **Cursor** API key
+   - Model: e.g. `composer-2.5` (use Test connection)
+3. Health: `https://bnab.top/cursor-openai/health`
+
 Domain and DNS (Spaceship): `pwsh scripts/bnab-domain.ps1 info`. Credentials in `deploy/bnab-vps/spaceship.env` (see `spaceship.env.example`).
 
 ## npm scripts

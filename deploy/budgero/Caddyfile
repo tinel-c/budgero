@@ -10,5 +10,13 @@
 		Referrer-Policy strict-origin-when-cross-origin
 		-Server
 	}
-	reverse_proxy budgero:3001
+
+	# OpenAI-compatible Cursor gateway (Budgero AI → openai-compatible provider)
+	handle_path /cursor-openai/* {
+		reverse_proxy cursor-openai-gateway:3100
+	}
+
+	handle {
+		reverse_proxy budgero:3001
+	}
 }
